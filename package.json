@@ -1,0 +1,11 @@
+{
+  "name": "ga4-settings-checker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "build": "npm test && node build.mjs",
+    "check": "node scripts/run-checks.mjs"
+  },
+  "license": "MIT"
+}
