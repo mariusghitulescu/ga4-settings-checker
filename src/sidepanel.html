@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GA4 Settings Checker</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <img src="icons/32.png" width="20" height="20" alt="">
+    <h1>GA4 Settings Checker</h1>
+  </header>
+
+  <main>
+    <section id="auth" hidden>
+      <p>Sign in with the Google account that can see your GA4 property. The extension asks for read-only access and never changes anything.</p>
+      <button id="signin" class="primary">Sign in with Google</button>
+      <p id="auth-error" class="error-text" hidden></p>
+    </section>
+
+    <section id="target" hidden>
+      <div id="tab-property" class="card" hidden>
+        <div class="muted">Open in this tab</div>
+        <div id="tab-property-name" class="prop-name"></div>
+        <button id="check-tab" class="primary">Check this property</button>
+      </div>
+      <label for="picker" id="picker-label">Pick a property</label>
+      <div class="row">
+        <select id="picker"><option value="">Loading properties…</option></select>
+        <button id="check-picked">Check</button>
+      </div>
+      <p id="target-error" class="error-text" hidden></p>
+    </section>
+
+    <section id="progress" hidden>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="progress-text" class="muted">Reading settings…</p>
+    </section>
+
+    <section id="results" hidden>
+      <div class="results-head">
+        <div>
+          <div id="result-title" class="prop-name"></div>
+          <div id="result-summary" class="muted"></div>
+        </div>
+        <div class="actions">
+          <button id="copy-md" title="Copy the whole report as Markdown">Copy as Markdown</button>
+          <button id="rerun" title="Run the checks again">Run again</button>
+        </div>
+      </div>
+      <p id="result-banner" class="banner" hidden></p>
+      <div id="groups"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Read-only. Nothing leaves your browser except requests to Google's Analytics APIs.</p>
+    <p><a id="home-link" target="_blank" rel="noopener">How each check works, on marius.digital</a> · <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Remove access</a></p>
+  </footer>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
