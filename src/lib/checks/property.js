@@ -19,7 +19,7 @@ export const propertyChecks = [
     run(ctx) {
       const v = val(ctx, 'admin.retention').eventDataRetention;
       if (v === 'TWO_MONTHS') {
-        return [warn('Event data is kept for 2 months, so Explorations and funnels can\'t look back further than that. Set it to 14 months (the most on standard GA4); it only applies from the day you change it.')];
+        return [warn('Event data is kept for 2 months, so Explorations and funnels can\'t look back further than that. Set it to 14 months (the most on standard GA4). Raising it also applies to data already collected, as long as it hasn\'t been deleted yet.')];
       }
       return [pass(`Event data is kept for ${retentionLabel(v)}.`)];
     },

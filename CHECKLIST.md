@@ -41,7 +41,7 @@ requests per call; `returnPropertyQuota` goes inside each request, not at the to
 
 | ID | Source | Rule | Sev | Why |
 |---|---|---|---|---|
-| P1 | v1beta `properties/{id}/dataRetentionSettings` | `eventDataRetention` = `TWO_MONTHS` | warn | Explorations can't look back further than 2 months. The default on new properties, and rarely changed. Fix: 14 months (standard) or higher (360). |
+| P1 | v1beta `properties/{id}/dataRetentionSettings` | `eventDataRetention` = `TWO_MONTHS` | warn | Explorations can't look back further than 2 months. The default on new properties, and rarely changed. Fix: 14 months (standard) or higher (360). Raising it also covers data not yet deleted (support.google.com/analytics/answer/7667196). |
 | P2 | same | `userDataRetention` = `TWO_MONTHS` | warn | Same limit for user-level data. |
 | P3 | v1beta `properties/{id}` | `industryCategory` missing/`INDUSTRY_CATEGORY_UNSPECIFIED` | info | Benchmarking needs it. |
 | P4 | same | always | info | Show `timeZone` and `currencyCode` for the user to confirm. Flag `USD` when the time zone is outside the Americas as "check this is intended". Both affect every report and can't be fixed retroactively. |
@@ -79,7 +79,7 @@ requests per call; `returnPropertyQuota` goes inside each request, not at the to
 | E6 | v1beta `customMetrics` | ≥ 40 of 50 | warn | Near the quota. |
 | E7 | Data API `eventName`, 28 days | two names equal ignoring case and separators (`Sign_Up`, `sign_up`, `signup`) | warn | One action counted under several names. |
 | E8 | same | names not in `snake_case`, or with spaces | info | GA4's own naming. Mixed styles cause E7. |
-| E9 | same | ≥ 450 distinct event names | warn | The limit is 500 per stream. Past it, new events are dropped. |
+| E9 | same | ≥ 450 distinct event names | warn if the property has an app stream, else info | App streams: 500 distinct names per app user, then new names are dropped. Web streams have no cap (support.google.com/analytics/answer/9267744), but hundreds of names means a tag builds names from data. |
 
 ## L: links
 

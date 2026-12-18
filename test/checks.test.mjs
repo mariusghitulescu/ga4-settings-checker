@@ -320,7 +320,9 @@ test('E7/E8/E9: duplicate names, naming style, too many names', () => {
   assert.match(text(r, 'E7'), /Sign_Up \/ sign_up \/ signup/);
   assert.deepEqual(of(r, 'E8')[0].details, ['Sign_Up']);
   ctx.data.events = ok({ ...table(Array.from({ length: 460 }, (_, i) => [`e${i}`, 1])), rowCount: 460 });
-  assert.deepEqual(sev(run(ctx), 'E9'), ['warn']);
+  assert.deepEqual(sev(run(ctx), 'E9'), ['info']); // web streams have no cap
+  ctx.admin.streams = ok([...ctx.admin.streams.data, { name: 'properties/1/dataStreams/9', type: 'ANDROID_APP_DATA_STREAM' }]);
+  assert.deepEqual(sev(run(ctx), 'E9'), ['warn']); // app streams: 500 per app user
 });
 
 // --- L ----------------------------------------------------------------------------------------

@@ -173,9 +173,13 @@ export const eventChecks = [
       const t = val(ctx, 'data.events');
       const n = Math.max(t.rowCount || 0, eventCounts(ctx).size);
       if (n >= EVENT_NAME_WARN_AT) {
-        return [warn(`${n} distinct event names in 28 days. The limit is ${EVENT_NAME_LIMIT} per web stream; past it, new event names are dropped. Usually a tag builds names from data (page titles, IDs).`)];
+        const hasApp = (val(ctx, 'admin.streams') || []).some((s) => s.type !== 'WEB_DATA_STREAM');
+        if (hasApp) {
+          return [warn(`${n} distinct event names in 28 days. App streams are capped at ${EVENT_NAME_LIMIT} distinct names per app user; past that, new names are dropped. Usually a tag builds names from data (screen names, IDs).`)];
+        }
+        return [info(`${n} distinct event names in 28 days. Web streams have no cap on distinct names, but this many usually means a tag builds names from data (page titles, IDs), which makes reports unreadable. Put the varying part in a parameter instead.`)];
       }
-      return [pass(`${n} distinct event names in 28 days (limit ${EVENT_NAME_LIMIT}).`)];
+      return [pass(`${n} distinct event names in 28 days.`)];
     },
   },
 ];
