@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "GA4 Settings Checker",
+  "name": "Settings Checker for GA4",
   "short_name": "GA4 Checker",
   "version": "1.0.0",
   "description": "Audit a Google Analytics 4 property's settings in one click: retention, streams, key events, links and data problems.",

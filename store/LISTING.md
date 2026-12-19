@@ -28,7 +28,7 @@ Open the side panel on any GA4 page and it checks that property. Anywhere else, 
 What it checks
 - Property settings: data retention, time zone and currency, industry category, Google signals and thresholding, reporting identity, attribution model and lookback windows, user-provided data, account data sharing.
 - Data streams: enhanced measurement (including "on, but every event switched off"), page views on history changes, site search, email and query parameter redaction, Measurement Protocol secrets, create and modify event rules.
-- Events and definitions: key events that never fire, custom dimensions with no data, high-cardinality dimensions, custom dimension and metric quotas, duplicate and inconsistent event names, the 500-event-name limit.
+- Events and definitions: key events that never fire, custom dimensions with no data, high-cardinality dimensions, custom dimension and metric quotas, duplicate and inconsistent event names, and runaway event-name counts.
 - Links: BigQuery export and Google Ads links.
 - Last 28 days of data: self-referrals, payment and login sites stealing conversions, sessions without a landing page, Unassigned traffic, personal data in page URLs, staging and stray hostnames, Direct traffic share, purchases without a transaction ID or revenue.
 - What the API can't see (data filters, internal traffic, unwanted referrals, cross-domain, session timeout, Search Console, consent mode) is listed for checking by hand.
@@ -49,9 +49,9 @@ Not affiliated with or endorsed by Google. Google Analytics is a trademark of Go
 ```
 
 **Category:** Developer Tools (alternative: Workflow & Planning). **Language:** English.
-**Homepage URL:** https://marius.digital/tools/ga4-settings-checker/
-**Support URL:** https://marius.digital/tools/ga4-settings-checker/#support
-**Privacy policy URL** (Privacy tab): https://marius.digital/tools/ga4-settings-checker/privacy/
+**Homepage URL:** https://www.marius.digital/tools/ga4-settings-checker/
+**Support URL:** https://www.marius.digital/tools/ga4-settings-checker/#support
+**Privacy policy URL** (Privacy tab): https://www.marius.digital/tools/ga4-settings-checker/privacy/
 
 ## Privacy tab
 
@@ -85,19 +85,10 @@ Lets the side panel read the address of the active analytics.google.com tab, whi
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage:** tick nothing in the list of collected data: the token and
-the API responses are used in the browser only, to produce the report, and are never sent to the developer or to anyone
-other than Google's APIs. Tick all three certifications.
-
-## OAuth consent screen (Google Cloud)
-
-- App name: Settings Checker for GA4 (must match the store name)
-- Scope: `https://www.googleapis.com/auth/analytics.readonly`
-- Scope justification: "The extension reads a Google Analytics 4 property's configuration (Admin API) and aggregate
-  reports (Data API) to check it for common setup mistakes, and shows the result to the signed-in user only. It makes
-  no write calls, and nothing is sent to any server other than Google's APIs."
-- Demo video: install, open the side panel on a GA4 property, sign in (show the consent screen with the scope), run
-  the check, open one "How to fix" link, use "Copy as Markdown".
+**Data usage:** tick **Authentication information** only. The extension handles the user's Google sign-in token
+(through `chrome.identity`) and sends it only to Google's Analytics APIs. It never reaches the developer and is never
+stored by the extension. Ticking it is the conservative reading, which avoids a rejection for under-declaring. Leave
+everything else unticked: report data stays in the side panel and is never sent anywhere. Tick all three certifications.
 
 ## Distribution tab
 
@@ -105,5 +96,12 @@ Free, Public, all regions.
 
 ## Test instructions
 
-Needs a Google account with Viewer access to any GA4 property. Open analytics.google.com, open the side panel from the
-toolbar button, sign in, and choose "Check this property".
+```
+Needs a Google account with at least Viewer access to a GA4 property. If the test account has none, add Google's public demo account (Google Merchandise Store), which gives Viewer access to a real GA4 property: https://support.google.com/analytics/answer/6367342
+
+1. Click the toolbar button to open the side panel, then click "Sign in with Google" and allow read-only Google Analytics access.
+2. Either open a property on analytics.google.com and choose "Check this property", or pick a property from the list.
+3. The report appears in a few seconds. Each finding has a "How to fix" link to marius.digital. "Copy as Markdown" copies the report.
+
+The extension is read-only: it never changes a Google Analytics setting.
+```
