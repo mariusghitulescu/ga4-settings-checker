@@ -48,7 +48,7 @@ export function toMarkdown({ findings, passed }, meta) {
   const date = (meta.generatedAt || '').slice(0, 10);
   const name = meta.propertyName ? `${md(meta.propertyName)} (${meta.propertyId})` : `property ${meta.propertyId}`;
   const lines = [`# GA4 settings check: ${name}`, ''];
-  lines.push(`Checked ${date}${meta.accountName ? `, account ${md(meta.accountName)}` : ''}, with [GA4 Settings Checker](${FIX_BASE}?${UTM.replace('extension', 'report')}). Data checks cover the last 28 days.`, '');
+  lines.push(`Checked ${date}${meta.accountName ? `, account ${md(meta.accountName)}` : ''}, with [Settings Checker for GA4](${FIX_BASE}?${UTM.replace('extension', 'report')}). Data checks cover the last 28 days.`, '');
   lines.push(`${summaryLine({ findings, passed })}.`, '');
   const groups = groupBySeverity(findings);
   for (const sev of SEVERITIES) {

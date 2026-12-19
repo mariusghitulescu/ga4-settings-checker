@@ -40,8 +40,8 @@ Links carry `utm_source=ga4-settings-checker&utm_medium=extension`. The link in 
     node build.mjs
 
 This writes `build/chrome/` (load unpacked) and `build/ga4-settings-checker-<version>.zip` (store upload). Bump
-`version` in `manifest.base.json` before every upload. The icons are generated placeholders (`node
-scripts/make-icons.mjs`).
+`version` in `manifest.base.json` before every upload. Icon sources are `icons/icon.svg` and
+`icons/icon-16.svg`; `store/harness/make-assets.sh` re-renders the icons, store screenshots and promo tiles.
 
 `build.config.json` holds the two values tied to the store item: `oauthClientId` and `key`. With `key` set, the
 unpacked build keeps it, so it gets the store's extension ID, and the store zip leaves it out (the store rejects it).

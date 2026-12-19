@@ -1,7 +1,8 @@
 # Store listing copy
 
 Paste-ready text for the Chrome Web Store. The upload is `build/ga4-settings-checker-<version>.zip` (`npm run build`).
-Screenshots (1280x800) and the small promo tile (440x280) still need making. The icons in `icons/` are placeholders.
+Graphics are in `store/assets/`: five screenshots (1280x800), the small promo tile (440x280) and the marquee
+(1400x560). Re-render with `store/harness/make-assets.sh`.
 
 ## Name
 
