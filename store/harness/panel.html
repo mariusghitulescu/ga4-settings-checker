@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/src/">
+  <title>Side panel harness</title>
+</head>
+<body>
+<script type="module">
+// Loads the real src/sidepanel.html and src/sidepanel.js with stubbed chrome.* and a fake GA4
+// backend (demo-ga4.js), then puts the panel into the state a screenshot needs.
+// Serve the repo root (python3 -m http.server) and open /store/harness/panel.html?scene=...
+//   scene=picker   signed in, the active tab is the demo property on analytics.google.com
+//   scene=signin   not signed in yet
+//   scene=report   the demo property checked; &collapse=info,manual&scroll=D1&highlight=<selector>
+//                  &copied=1 adjust the view
+import { installChrome } from '/store/harness/chrome-stub.js';
+import { demoFetch, DEMO_PROPERTY } from '/store/harness/demo-ga4.js';
+
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'report';
+const realFetch = window.fetch.bind(window);
+
+const doc = new DOMParser().parseFromString(await (await realFetch('/src/sidepanel.html')).text(), 'text/html');
+document.title = doc.title;
+for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) document.head.append(link);
+await new Promise((r) => document.head.lastElementChild.addEventListener('load', r, { once: true }));
+doc.querySelector('script[src="sidepanel.js"]').remove();
+document.body.replaceChildren(...[...doc.body.childNodes].map((n) => document.importNode(n, true)));
+document.querySelector('header img').src = '/icons/32.png'; // the build copies icons/ next to sidepanel.html
+
+installChrome({
+  tabUrl: scene === 'picker' ? `https://analytics.google.com/analytics/web/#/p${DEMO_PROPERTY}/reports/intelligenthome` : null,
+  signedIn: scene !== 'signin',
+});
+window.fetch = demoFetch({ delay: 0 });
+// The copied Markdown is kept here for the screenshot page to show.
+Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copiedMarkdown = t; } } });
+
+await import('/src/sidepanel.js');
+
+const until = async (fn, what) => {
+  for (let i = 0; i < 400; i++) {
+    if (fn()) return;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error(`timed out waiting for ${what}`);
+};
+try {
+if (scene === 'report') {
+  await until(() => document.querySelector(`#picker option[value="${DEMO_PROPERTY}"]`), 'the property list');
+  document.getElementById('picker').value = DEMO_PROPERTY;
+  document.getElementById('check-picked').click();
+  await until(() => !document.getElementById('results').hidden, 'the report');
+  for (const sev of (q.get('collapse') || '').split(',').filter(Boolean)) {
+    document.querySelector(`details.sev-${sev}`).open = false;
+  }
+  if (q.get('copied')) {
+    document.getElementById('copy-md').click();
+    await until(() => window.copiedMarkdown, 'the copied Markdown');
+    // The panel shows "Copied" for 1.5 s, then restores the label; hold the "Copied" state for the shot.
+    await new Promise((r) => setTimeout(r, 1600));
+    document.getElementById('copy-md').textContent = 'Copied';
+  }
+  // A focus-style ring (marius.digital's red) to point at one control; screenshot styling only.
+  const mark = q.get('highlight') && document.querySelector(q.get('highlight'));
+  if (mark) Object.assign(mark.style, { outline: '2px solid #c62828', outlineOffset: '3px', borderRadius: '3px' });
+  const target = q.get('scroll');
+  if (target) {
+    const node = [...document.querySelectorAll('.finding-id')].find((n) => n.textContent === target)?.closest('.finding')
+      || document.querySelector(target);
+    window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - Number(q.get('offset') || 12));
+  }
+} else if (scene === 'picker') {
+  await until(() => document.querySelector(`#picker option[value="${DEMO_PROPERTY}"]`) && !document.getElementById('tab-property').hidden, 'the tab card');
+}
+} catch (e) {
+  document.documentElement.dataset.error = e.message;
+  parent.postMessage({ panel: 'error', message: e.message }, location.origin);
+  throw e;
+}
+document.documentElement.dataset.ready = '1';
+parent.postMessage({ panel: 'ready' }, location.origin);
+</script>
+</body>
+</html>

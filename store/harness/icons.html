@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Icon rasteriser</title>
+<!-- Rasterises icons/icon.svg (and icon-16.svg) to the four PNG sizes through a canvas, so the
+     transparent corners stay transparent. Used by make-assets.sh; also a light/dark preview. -->
+<style>
+  body { margin: 0; font: 13px system-ui; display: flex; }
+  .bg { padding: 24px; display: flex; gap: 24px; align-items: center; }
+  .light { background: #fcfcfb; } .dark { background: #202124; } .mid { background: #8a9199; }
+</style>
+<div class="bg light" id="light"></div><div class="bg dark" id="dark"></div><div class="bg mid" id="mid"></div>
+<script>
+// size: [svg file, viewBox]. 128 keeps the store's 16px padding; the toolbar sizes crop most of it.
+const SIZES = {
+  128: ['../../icons/icon.svg', '0 0 128 128'],
+  48: ['../../icons/icon.svg', '12 12 104 104'],
+  32: ['../../icons/icon.svg', '15 15 98 98'],
+  16: ['../../icons/icon-16.svg', '0 0 16 16'],
+};
+async function render(size) {
+  const [file, viewBox] = SIZES[size];
+  let svg = await (await fetch(file, { cache: 'no-store' })).text();
+  svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${viewBox}"`).replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`);
+  const img = new Image();
+  img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  c.getContext('2d').drawImage(img, 0, 0, size, size);
+  return c.toDataURL('image/png');
+}
+window.renderAll = async () => Object.fromEntries(await Promise.all(Object.keys(SIZES).map(async (s) => [s, await render(+s)])));
+(async () => {
+  const all = await window.renderAll();
+  for (const bg of ['light', 'dark', 'mid']) {
+    for (const s of [16, 32, 48, 128]) {
+      const i = new Image(); i.src = all[s]; i.width = s; document.getElementById(bg).append(i);
+    }
+  }
+  document.body.dataset.ready = '1';
+})();
+</script>

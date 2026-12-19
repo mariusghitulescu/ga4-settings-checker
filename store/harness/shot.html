@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store asset</title>
+<!-- One Chrome Web Store image per URL, rendered by make-assets.sh:
+       shot.html?n=1..5         screenshots, 1280x800: copy on the left, the real side panel on the right
+       shot.html?tile=small     small promo tile, 440x280
+       shot.html?tile=marquee   marquee promo tile, 1400x560
+     Colours and fonts are marius.digital's (src/styles/global.css in the site repo). -->
+<style>
+  @font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; src: url("fonts/barlow-sc-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; src: url("fonts/barlow-sc-700.woff2") format("woff2"); }
+  @font-face { font-family: "Source Sans 3"; font-weight: 200 900; src: url("fonts/source-sans-3-var.woff2") format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("fonts/jetbrains-mono-var.woff2") format("woff2"); }
+  :root {
+    --table: #e9edf0; --sheet: #fcfcfb; --cell: #f1f4f6; --ink: #16181a; --text: #1f2225; --graphite: #50565c;
+    --nonphoto: #a9cfe8; --blue: #1d5d94; --red: #c62828;
+    --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+    --body: "Source Sans 3", -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1280px; height: 800px; overflow: hidden; background: var(--table); color: var(--text); font: 400 18px/1.5 var(--body); -webkit-font-smoothing: antialiased; position: relative; }
+
+  /* The drawing sheet on the left */
+  .sheet { position: absolute; left: 40px; top: 40px; width: 780px; height: 720px; background: var(--sheet); border: 2px solid var(--ink); display: flex; flex-direction: column; }
+  .grid { background-image: linear-gradient(rgba(169, 207, 232, .28) 1px, transparent 1px), linear-gradient(90deg, rgba(169, 207, 232, .28) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
+  .runhead { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 28px; border-bottom: 1px solid var(--ink); font: 600 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--graphite); background: var(--sheet); }
+  .runhead .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .runhead .brand img { width: 22px; height: 22px; }
+  .runhead .num { font: 500 12px var(--mono); letter-spacing: .02em; }
+  .runhead .num b { color: var(--red); font-weight: 600; }
+  .body { flex: 1; padding: 54px 56px 40px; display: flex; flex-direction: column; }
+  h1 { font: 700 58px/1.02 var(--display); color: var(--ink); margin: 0 0 18px; letter-spacing: -.005em; text-wrap: balance; }
+  .lede { font-size: 23px; line-height: 1.45; color: var(--graphite); margin: 0; max-width: 620px; }
+  .extra { margin-top: auto; }
+
+  /* Ruled lists, like a title block */
+  .ruled { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .ruled li { display: flex; gap: 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--nonphoto); font-size: 19px; color: var(--text); }
+  .ruled li:last-child { border-bottom-color: var(--ink); }
+  .ruled .k { font: 500 14px var(--mono); color: var(--blue); min-width: 34px; }
+  /* Two columns whose rows line up: fill down, five rows per column */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 32px; border-top: 0; }
+  .cols li { font-size: 18px; gap: 12px; }
+  .cols li:nth-child(1), .cols li:nth-child(6) { border-top: 1px solid var(--ink); }
+  .cols li:nth-child(5), .cols li:nth-child(10) { border-bottom-color: var(--ink); }
+  .cols .k { min-width: 28px; }
+
+  .chips { display: flex; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; white-space: nowrap; border: 1px solid var(--ink); background: var(--sheet); font: 600 17px var(--display); letter-spacing: .03em; color: var(--ink); }
+  .chip i { width: 12px; height: 12px; border-radius: 6px; display: inline-block; }
+
+  .points { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .points li { display: grid; grid-template-columns: 30px 1fr; padding: 12px 0; border-bottom: 1px solid var(--nonphoto); font-size: 20px; line-height: 1.35; }
+  .points li:last-child { border-bottom-color: var(--ink); }
+  .points svg { margin-top: 4px; }
+  .points b { font-weight: 650; color: var(--ink); }
+
+  .md { border: 1px solid var(--ink); background: #fff; position: relative; }
+  .md .bar { display: flex; justify-content: space-between; padding: 7px 14px; border-bottom: 1px solid var(--ink); font: 600 13px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--graphite); background: var(--cell); }
+  .md pre { margin: 0; padding: 12px 16px; height: 318px; overflow: hidden; font: 400 13px/1.55 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .md pre .h { color: var(--ink); font-weight: 700; }
+  .md pre .l { color: var(--blue); }
+  .md:after { content: ""; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 70px; background: linear-gradient(rgba(255,255,255,0), #fff); }
+
+  /* The side panel on the right */
+  .panel { position: absolute; right: 0; top: 0; width: 420px; height: 800px; border: 0; border-left: 1px solid #c3ccd4; background: #fff; box-shadow: -10px 0 30px rgba(22, 24, 26, .10); }
+
+  /* Promo tiles */
+  body.tile { background: var(--sheet); }
+  .tile-small { width: 440px; height: 280px; }
+  .tile-small .frame { position: absolute; inset: 10px; border: 2px solid var(--ink); padding: 26px 26px 0; }
+  .tile-small .name { display: flex; gap: 18px; align-items: center; }
+  .tile-small img { width: 84px; height: 84px; margin: -6px; }
+  .tile-small .n { font: 700 37px/1 var(--display); color: var(--ink); }
+  .tile-small .tag { position: absolute; left: 26px; right: 26px; bottom: 20px; padding-top: 14px; border-top: 1px solid var(--ink); font: 650 29px/1.1 var(--body); color: var(--blue); }
+  .tile-marquee { width: 1400px; height: 560px; }
+  .tile-marquee .frame { position: absolute; inset: 24px; border: 2px solid var(--ink); }
+  .tile-marquee .copy { position: absolute; left: 72px; top: 0; bottom: 0; width: 780px; display: flex; flex-direction: column; justify-content: center; }
+  .tile-marquee .name { display: flex; gap: 30px; align-items: center; }
+  .tile-marquee img { width: 168px; height: 168px; margin: -21px; }
+  .tile-marquee .n { font: 700 72px/1 var(--display); color: var(--ink); }
+  .tile-marquee .tag { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--ink); font: 650 40px/1.15 var(--body); color: var(--blue); }
+  .tile-marquee .sub { margin-top: 10px; font-size: 25px; color: var(--graphite); }
+  .tile-marquee .panel { top: 26px; right: 72px; height: 508px; border-right: 1px solid #c3ccd4; }
+</style>
+</head>
+<body>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const panel = (params) => `<iframe class="panel" src="panel.html?${params}" title="Side panel"></iframe>`;
+const tick = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="#1d5d94" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const SHOTS = {
+  1: {
+    panel: 'scene=report',
+    title: 'Audit a GA4 property in one click',
+    lede: 'About 40 checks of a property\'s settings and its last 28 days of data, in a few seconds. Read-only: it never changes a thing.',
+    extra: `<ul class="ruled">
+      <li><span class="k">P</span>Property settings: retention, time zone, signals, attribution</li>
+      <li><span class="k">S</span>Data streams: enhanced measurement, redaction, MP secrets</li>
+      <li><span class="k">E</span>Events and definitions: dead key events, empty dimensions</li>
+      <li><span class="k">L</span>Links: BigQuery export, Google Ads</li>
+      <li><span class="k">D</span>Data symptoms in the last 28 days</li>
+    </ul>`,
+  },
+  2: {
+    panel: 'scene=report&collapse=warn,info,manual&highlight=.fix',
+    title: 'Know what to fix first',
+    lede: 'Findings are grouped by severity, errors first. Each one says what was found and why it matters, with a link to how to fix it.',
+    extra: `<div class="chips">
+      <span class="chip"><i style="background:#c62828"></i>Errors</span>
+      <span class="chip"><i style="background:#b26a00"></i>Warnings</span>
+      <span class="chip"><i style="background:#0b57d0"></i>Worth knowing</span>
+      <span class="chip"><i style="background:#6f42c1"></i>Check by hand</span>
+      <span class="chip"><i style="background:#1a7f37"></i>Passed</span>
+    </div>`,
+  },
+  3: {
+    panel: 'scene=report&scroll=D1&offset=8',
+    title: 'Checks the last 28 days of data, too',
+    lede: 'Self-referrals, payment sites taking the credit, Unassigned traffic, stray hostnames and personal data in URLs.',
+    extra: `<ul class="ruled cols">
+      <li><span class="k">D1</span>Self-referrals</li>
+      <li><span class="k">D2</span>Payment and login referrals</li>
+      <li><span class="k">D3</span>Sessions without a landing page</li>
+      <li><span class="k">D4</span>Unassigned traffic</li>
+      <li><span class="k">D5</span>Personal data in page URLs</li>
+      <li><span class="k">D6</span>Unexpected hostnames</li>
+      <li><span class="k">D7</span>Direct traffic share</li>
+      <li><span class="k">D8</span>Purchases without a transaction ID</li>
+      <li><span class="k">D9</span>Purchases without revenue</li>
+      <li><span class="k">&nbsp;</span></li>
+    </ul>`,
+  },
+  4: {
+    panel: 'scene=report&copied=1&highlight=%23copy-md',
+    title: 'Copy the report as Markdown',
+    lede: 'One click copies the whole report, ready to paste into a client doc or a ticket.',
+    extra: `<div class="md"><div class="bar"><span>Pasted report</span><span>Markdown</span></div><pre id="md">…</pre></div>`,
+  },
+  5: {
+    panel: 'scene=picker',
+    title: 'Read-only.<br>No backend. No tracking.',
+    lede: 'Open it on a GA4 page to check that property, or pick any property your Google account can see.',
+    extra: `<ul class="points">
+      <li>${tick}<span><b>One permission scope:</b> read-only access to Google Analytics. It never changes a setting.</span></li>
+      <li>${tick}<span><b>No backend:</b> requests go from your browser to Google's Analytics APIs, nowhere else.</span></li>
+      <li>${tick}<span><b>No analytics, no remote code.</b> It stores only the last property you checked.</span></li>
+      <li>${tick}<span><b>Secrets and personal data stay hidden:</b> Measurement Protocol secret values and personal data found in URLs are never shown or kept.</span></li>
+    </ul>`,
+  },
+};
+
+const n = q.get('n');
+const tile = q.get('tile');
+if (n) {
+  const s = SHOTS[n];
+  document.body.innerHTML = `
+    <div class="sheet">
+      <div class="runhead"><span class="brand"><img src="/icons/128.png" alt="">Settings Checker for GA4</span><span class="num"><b>${String(n).padStart(2, '0')}</b> / 05 &nbsp;·&nbsp; marius.digital</span></div>
+      <div class="body grid">
+        <h1>${s.title}</h1>
+        <p class="lede">${s.lede}</p>
+        <div class="extra">${s.extra}</div>
+      </div>
+    </div>
+    ${panel(s.panel)}`;
+} else if (tile === 'small') {
+  document.body.className = 'tile tile-small grid';
+  document.body.innerHTML = `<div class="frame"><div class="name"><img src="/icons/128.png" alt=""><div class="n">Settings Checker<br>for GA4</div></div><div class="tag">Audit GA4 in one click</div></div>`;
+} else if (tile === 'marquee') {
+  document.body.className = 'tile tile-marquee grid';
+  document.body.innerHTML = `<div class="frame"></div>
+    <div class="copy"><div class="name"><img src="/icons/128.png" alt=""><div class="n">Settings Checker<br>for GA4</div></div>
+      <div class="tag">Audit GA4 in one click</div>
+      <div class="sub">About 40 checks, read-only, with how to fix each finding.</div></div>
+    ${panel('scene=report')}`;
+}
+
+// Ready once the fonts and the panel (if any) have settled. The panel posts a message when it is
+// in its final state (timer polling here stalls when the headless tab is throttled).
+const frame = document.querySelector('iframe');
+const panelDone = frame ? new Promise((resolve) => addEventListener('message', (e) => {
+  if (e.origin === location.origin && e.data?.panel) resolve(e.data);
+})) : Promise.resolve(null);
+await document.fonts.ready;
+const done = await panelDone;
+if (done?.panel === 'error') document.documentElement.dataset.error = done.message;
+if (frame) {
+  const md = frame.contentWindow.copiedMarkdown;
+  if (md && document.getElementById('md')) {
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    document.getElementById('md').innerHTML = md.split('\n').slice(0, 24).map((line) => {
+      const e = esc(line);
+      if (/^#/.test(line)) return `<span class="h">${e}</span>`;
+      return e.replace(/\]\((https?:[^)]+)\)/g, '](<span class="l">$1</span>)');
+    }).join('\n');
+  }
+}
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>
